@@ -1,3 +1,27 @@
+> **OmniSpatial fork (branch `omnispatial`).** This is a fork of [JEFworks-Lab/STalign](https://github.com/JEFworks-Lab/STalign) (GPL-3.0; the
+> licence, the authors and every file of the algorithm are unchanged) used by OmniSpatial (an agent-native spatial-omics engine) to align serial sections.
+> It was forked from upstream commit `8a84bf1facc5173f7155400867a09c302125904e` (STalign 2.0.0).
+>
+> ## What this fork changes and why
+>
+> * **A small change in `setup.py`, nothing in `STalign/`.** With the environment variable `STALIGN_REQUIRE_CPP=1`, a missing
+>   `pybind11` or a failed compilation of the C++ engine stops the build. Upstream only warns and installs STalign without the engine, so a
+>   machine without a C++17 compiler quietly gets the slow pure-torch backend. Without the variable the build is
+>   exactly upstream's. The algorithm, the C++ engine and the Python code are byte for byte upstream's, so results are identical
+>   (checked against a build of upstream's source, see the release notes).
+> * **Why a fork at all.** Upstream is installed from a GitHub source archive of 265 MB (the tutorials' data are inside it) and, to get the fast
+>   engine, needs a C++17 compiler on the user's machine (68 s to build). On slow links to GitHub the first is minutes to hours, and the second
+>   fails silently. This fork publishes **prebuilt wheels with the C++ engine** as release assets (macOS arm64 and Linux x86_64, CPython 3.13),
+>   each with its sha256 in the release notes, and OmniSpatial installs STalign from them by URL and checksum.
+> * **Not changed:** the README below, the licence, `docs/`, the tutorials, the tests.
+> * **The wheels** (release assets; CPython 3.13 only, because the engine is a CPython extension): built from the tagged commit with
+>   `STALIGN_REQUIRE_CPP=1 python -m build --wheel --no-isolation` (needs `setuptools`, `wheel`, `pybind11`, a C++17 compiler).
+>   macOS arm64: Apple clang, `MACOSX_DEPLOYMENT_TARGET=11.0`. Linux x86_64: conda-forge `gxx_linux-64` with `sysroot_linux-64=2.17`;
+>   the library needs glibc 2.14 or newer and a libstdc++ with `GLIBCXX_3.4.30` (the one conda-forge ships), so it is tagged
+>   `linux_x86_64`, not `manylinux`.
+>
+> Upstream README follows unchanged.
+
 <img src="https://raw.githubusercontent.com/JEFworks-Lab/STalign/main/STalign_logos_fin.png">
 
 `STalign` aligns spatial transcriptomics (ST) tissue sections to each other and to 3D atlases like the Allen Brain Atlas using algorithms that build upon diffeomorphic metric mapping. 
