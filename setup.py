@@ -11,6 +11,7 @@ Development build of the extension inside the source tree:
 
     python setup.py build_ext --inplace
 """
+import os
 import re
 import sys
 
@@ -23,11 +24,17 @@ with open('STalign/__init__.py') as f:
 with open('requirements.txt') as f:
     required = [line.strip() for line in f if line.strip() and not line.startswith('#')]
 
+# OmniSpatial fork: building a wheel for distribution must not silently leave out the C++ engine.
+# With STALIGN_REQUIRE_CPP=1 a missing pybind11 or a failed compilation stops the build.
+REQUIRE_CPP = os.environ.get('STALIGN_REQUIRE_CPP', '') not in ('', '0')
+
 ext_modules = []
 cmdclass = {}
 try:
     from pybind11.setup_helpers import Pybind11Extension, build_ext
 except ImportError:
+    if REQUIRE_CPP:
+        raise SystemExit('STALIGN_REQUIRE_CPP is set but pybind11 is not installed')
     print('WARNING: pybind11 is not installed; building STalign without its C++ engine '
           '(the pure-torch backend will be used).', file=sys.stderr)
 else:
@@ -67,7 +74,8 @@ else:
                  'STalign/_cpp/third_party/pocketfft/pocketfft_hdronly.h'],
         cxx_std=17,
         # a failed compilation is a warning, not an error: STalign falls back to torch
-        optional=True,
+        # (an error when STALIGN_REQUIRE_CPP is set, see above)
+        optional=not REQUIRE_CPP,
     ))
     cmdclass['build_ext'] = BuildExt
 
